@@ -5,7 +5,7 @@ export function drawChasePlane(ctx, cx, cy, scale, plane, time) {
 ctx.save();
 ctx.translate(cx, cy);
 ctx.rotate(plane.roll * 0.82);
-ctx.scale(scale, scale);
+ctx.scale(scale, scale * 0.85);
 const flap = plane.pitchInput * 7;
 const aileron = plane.rollInput * 8;
 drawContrail(ctx, time, plane);

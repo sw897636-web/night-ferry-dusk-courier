@@ -14,7 +14,7 @@ A dusk-to-night courier flight game built for the [make.fun](https://make.fun/c/
 ## Sorties
 
 1. **Numbered Rings at Dusk** — six numbered rings over the harbour and mountains, then land.
-2. **Lighthouse Parcel Run** — four rings around the lighthouse, SPACE to drop the parcel on the pier target, then land.
+2. **Lighthouse Parcel Run** — four rings around the lighthouse, then SPACE to drop the parcel on the pier target; a dashed wind-drift guide on the target shows where the breeze will carry it, so aim upwind. Then land.
 3. **Crosswind Night Landing** — a stiff west wind on final approach; flare late and put her down gently.
 
 Score combines rings, time, remaining fuel, hull condition, parcel accuracy and landing quality.
@@ -28,7 +28,7 @@ Score combines rings, time, remaining fuel, hull condition, parcel accuracy and 
 - **R** — restart the sortie · **ESC** — menu
 - **Mouse drag** — look around
 
-Watch the backlit gauges: stall buffet below flying speed, hull strain in overspeed, fuel burn tied to throttle — landing refuels. Engine and wind sound are synthesised with WebAudio after your first click.
+Watch the backlit gauges: stall buffet below flying speed, hull strain in overspeed, and fuel burn tied to throttle — full power drinks the tank, so cruise gently and land to refuel. Engine and wind sound are synthesised with WebAudio after your first click.
 
 ## Tech
 

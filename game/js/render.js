@@ -253,11 +253,11 @@ ctx.fill();
 
 function drawThresholdNumbers(ctx, w, h, camera) {
 const r = WORLD.runway;
-const p = projectPoint(camera, w, h, r.x, r.elevation + 2, r.zSouth - 130);
+const p = projectPoint(camera, w, h, r.x, r.elevation + 2, r.zSouth - 110);
 if (!p || p.depth > 2600) return;
 ctx.save();
 ctx.fillStyle = "rgba(255,246,220,.95)";
-ctx.font = "bold " + Math.max(10, p.scale * 44) + "px Georgia, serif";
+ctx.font = "bold " + Math.min(28, Math.max(9, p.scale * 27)) + "px Georgia, serif";
 ctx.textAlign = "center";
 ctx.fillText("36", p.x, p.y);
 ctx.restore();
@@ -342,6 +342,46 @@ i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
 }
 ctx.stroke();
 }
+ctx.restore();
+}
+
+export function drawDropGuide(ctx, w, h, camera, missionState, plane, time) {
+const target = missionState.mission.dropTarget;
+if (!target || missionState.parcelDropped || missionState.nextRing < missionState.mission.rings.length) return;
+const wind = missionState.mission.wind;
+const fallTime = Math.sqrt(2 * Math.max(24, plane.y - 10) / 5.39);
+const driftSeconds = Math.max(0, fallTime - (1 - Math.exp(-0.7 * fallTime)) / 0.7);
+const driftX = wind.x * driftSeconds;
+const driftZ = wind.z * driftSeconds;
+const from = projectPoint(camera, w, h, target.x, 10, target.z);
+const to = projectPoint(camera, w, h, target.x + driftX, 10, target.z + driftZ);
+if (!from || !to || from.depth > 4200) return;
+ctx.save();
+ctx.strokeStyle = "rgba(255,209,102,.95)";
+ctx.lineWidth = Math.max(2, from.scale * 3.4);
+ctx.setLineDash([9, 7]);
+ctx.lineDashOffset = -time * 26;
+ctx.beginPath();
+ctx.moveTo(from.x, from.y);
+ctx.lineTo(to.x, to.y);
+ctx.stroke();
+ctx.setLineDash([]);
+const arm = Math.max(8, from.scale * 15);
+ctx.lineWidth = Math.max(2.5, from.scale * 4);
+ctx.beginPath();
+ctx.moveTo(to.x - arm, to.y - arm * 0.55);
+ctx.lineTo(to.x + arm, to.y + arm * 0.55);
+ctx.moveTo(to.x + arm, to.y - arm * 0.55);
+ctx.lineTo(to.x - arm, to.y + arm * 0.55);
+ctx.stroke();
+ctx.font = "bold " + Math.max(13, Math.min(21, from.scale * 24)) + "px Georgia, serif";
+ctx.textAlign = "center";
+ctx.lineWidth = 4;
+ctx.strokeStyle = "rgba(8,10,32,.9)";
+ctx.fillStyle = "#ffd166";
+const label = "WIND DRIFT — AIM UPWIND";
+ctx.strokeText(label, to.x, to.y + arm + 24);
+ctx.fillText(label, to.x, to.y + arm + 24);
 ctx.restore();
 }
 

@@ -12,17 +12,17 @@ return Math.round(deg);
 export function drawHud(ctx, w, h, plane, missionState, objective, view, time) {
 drawCompassTape(ctx, w, plane);
 drawDigitalReadouts(ctx, w, plane);
-drawObjectiveArrow(ctx, w, h, plane, objective);
+if (objective) drawObjectiveArrow(ctx, w, h, plane, objective);
 drawMissionCard(ctx, w, missionState, objective);
 if (view === "cockpit") drawInstrumentPanel(ctx, w, h, plane, time);
 else drawChaseTapes(ctx, w, h, plane);
 drawWarnings(ctx, w, h, plane, time);
 }
 
-function panelBox(ctx, x, y, width, height, radius) {
+function panelBox(ctx, x, y, width, height, radius, alpha) {
 ctx.beginPath();
 ctx.roundRect(x, y, width, height, radius);
-ctx.fillStyle = "rgba(8,14,34,.78)";
+ctx.fillStyle = "rgba(8,14,34," + (alpha === undefined ? 0.78 : alpha) + ")";
 ctx.fill();
 ctx.strokeStyle = "rgba(255,190,110,.65)";
 ctx.lineWidth = 1.6;
@@ -89,7 +89,7 @@ ctx.fillStyle = "#ffd166";
 ctx.font = "bold 19px Georgia, serif";
 const mins = Math.floor(missionState.elapsed / 60);
 const secs = Math.floor(missionState.elapsed % 60);
-ctx.fillText(objective.label + "   ·   " + mins + ":" + String(secs).padStart(2, "0"), cx, 123);
+ctx.fillText((objective ? objective.label : "SORTIE COMPLETE") + "   ·   " + mins + ":" + String(secs).padStart(2, "0"), cx, 123);
 }
 
 function drawObjectiveArrow(ctx, w, h, plane, objective) {
@@ -398,21 +398,26 @@ ctx.restore();
 
 export function drawEndBanner(ctx, w, h, plane, score, missionState) {
 ctx.save();
-ctx.fillStyle = "rgba(4,6,24,.45)";
+ctx.fillStyle = "rgba(4,6,24,.34)";
 ctx.fillRect(0, 0, w, h);
 const landed = plane.landed;
 const cx = w / 2;
-panelBox(ctx, cx - 360, h * 0.2, 720, h * 0.56, 24);
+panelBox(ctx, cx - 340, h * 0.22, 680, h * 0.52, 24, 0.66);
 ctx.textAlign = "center";
-ctx.font = "bold 76px Georgia, serif";
+ctx.font = "bold 72px Georgia, serif";
 ctx.fillStyle = landed ? "#52ff8a" : "#ff5252";
 ctx.shadowColor = landed ? "rgba(60,255,140,.7)" : "rgba(255,60,60,.7)";
 ctx.shadowBlur = 24;
-ctx.fillText(landed ? "LANDED ✓" : "CRASHED ✕", cx, h * 0.34);
+ctx.fillText(landed ? "LANDED ✓" : "CRASHED ✕", cx, h * 0.345);
 ctx.shadowBlur = 0;
 ctx.fillStyle = "#ffe9c4";
 ctx.font = "22px Georgia, serif";
-ctx.fillText(landed ? "The ferry is home. Fuel topped up, parcel delivered." : "The night claimed another courier. The lighthouse keeps watch.", cx, h * 0.405);
+let homeLine = "The night claimed another courier. The lighthouse keeps watch.";
+if (landed && score && score.dropScore > 40) homeLine = "The ferry is home. Fuel topped up, parcel delivered.";
+else if (landed && missionState.mission.dropTarget && missionState.parcelDropped) homeLine = "The ferry is home. Fuel topped up; the parcel went wide.";
+else if (landed && missionState.mission.dropTarget) homeLine = "The ferry is home. Fuel topped up; the parcel is still aboard.";
+else if (landed) homeLine = "The ferry is home. Fuel topped up, logbook signed.";
+ctx.fillText(homeLine, cx, h * 0.405);
 if (score) {
 ctx.font = "bold 23px Georgia, serif";
 ctx.fillStyle = "#dfe9ff";

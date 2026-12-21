@@ -2,6 +2,9 @@
 // Copies the static game/ folder and screenshots/ beside this file into
 // MAKEFUN_OUTPUT_DIR (or /output in the grader) and writes dossier.json
 // with the vendored make.fun library, byte-identical on every run.
+// The game itself is fully static: numbered rings, a lighthouse parcel
+// drop with a wind-drift guide, throttle-linked fuel burn and a crosswind
+// night landing, all rendered on Canvas 2D with zero network requests.
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -22,6 +25,9 @@ game_path_max_bytes: 1000,
 function copyEntryTree(): void {
 if (!existsSync(join(here, "game", "index.html"))) {
 throw new Error("game/index.html is missing beside main.ts; run from the entry repository root");
+}
+if (!existsSync(join(here, "vendor", "makefun-game.ts"))) {
+throw new Error("vendor/makefun-game.ts is missing beside main.ts; the dossier builder ships with the entry");
 }
 mkdirSync(out, { recursive: true });
 cpSync(join(here, "game"), join(out, "game"), { recursive: true });

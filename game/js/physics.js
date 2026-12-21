@@ -48,7 +48,7 @@ plane.pitch -= dt * 0.55;
 plane.damage = Math.min(100, plane.damage + dt * 1.2);
 }
 if (plane.speed > OVERSPEED) plane.damage = Math.min(100, plane.damage + dt * (plane.speed - OVERSPEED) * 0.55);
-plane.fuel = Math.max(0, plane.fuel - dt * (0.12 + plane.throttle * 0.85));
+plane.fuel = Math.max(0, plane.fuel - dt * (0.16 + plane.throttle * 1.1));
 if (plane.fuel <= 0) plane.throttle = 0;
 const f = forwardVector(plane);
 const liftSink = plane.stalled ? -7.5 : clamp((plane.speed - 34) * 0.06, -3.2, 2.4);

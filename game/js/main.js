@@ -3,7 +3,7 @@
 import { MISSIONS, freshMissionState, currentObjective, checkRingPass, scoreSortie } from "./missions.js";
 import { freshPlane, stepFlight, landingQualityScore } from "./physics.js";
 import { terrainHeight } from "./world.js";
-import { makeCamera, drawSkyAndSea, drawTerrain, drawRunway, drawTownAndLighthouse, drawMissionRings, drawParcel } from "./render.js";
+import { makeCamera, drawSkyAndSea, drawTerrain, drawRunway, drawTownAndLighthouse, drawMissionRings, drawParcel, drawDropGuide } from "./render.js";
 import { drawChasePlane, drawCockpitFrame } from "./aircraft.js";
 import { drawHud, drawMenu, drawEndBanner, drawToast, MENU_BUTTONS } from "./hud.js";
 import { createInput } from "./input.js";
@@ -87,8 +87,9 @@ parcel.vy -= 9.8 * dt * 0.55;
 parcel.x += parcel.vx * dt;
 parcel.z += parcel.vz * dt;
 parcel.y += parcel.vy * dt;
-parcel.vx *= (1 - dt * 0.7);
-parcel.vz *= (1 - dt * 0.7);
+const wind = missionState.mission.wind;
+parcel.vx += (wind.x * 0.7 - parcel.vx * 0.7) * dt;
+parcel.vz += (wind.z * 0.7 - parcel.vz * 0.7) * dt;
 const ground = Math.max(terrainHeight(parcel.x, parcel.z), 2);
 if (parcel.y <= ground + 2) {
 parcel.y = ground + 2;
@@ -142,6 +143,7 @@ drawTerrain(ctx, w, h, camera);
 drawRunway(ctx, w, h, camera, time);
 drawTownAndLighthouse(ctx, w, h, camera, time);
 drawMissionRings(ctx, w, h, camera, missionState, plane, time);
+drawDropGuide(ctx, w, h, camera, missionState, plane, time);
 drawParcel(ctx, w, h, camera, missionState.parcel);
 if (view === "chase") drawChasePlane(ctx, w / 2, h * 0.58, Math.min(w, h) / 760, plane, time);
 else drawCockpitFrame(ctx, w, h, plane);
@@ -150,7 +152,7 @@ if (mode === "menu") {
 drawMenu(ctx, w, h, MISSIONS, time);
 return;
 }
-const objective = currentObjective(missionState);
+const objective = mode === "ended" ? null : currentObjective(missionState);
 drawHud(ctx, w, h, plane, missionState, objective, view, time);
 if (elapsedClock < toastUntil && mode === "flying") drawToast(ctx, w, h, toast);
 if (mode === "ended") drawEndBanner(ctx, w, h, plane, finalScore, missionState);
@@ -161,27 +163,27 @@ mode = "flying";
 if (shot === "1") {
 missionIndex = 2;
 missionState = freshMissionState(MISSIONS[2]);
-missionState.nextRing = 1;
+missionState.nextRing = 2;
 missionState.elapsed = 74;
-plane = freshPlane({ x: 1105, y: 185, z: 1330, yaw: 0.04, pitch: -0.065, speed: 54, throttle: 0.48 });
+plane = freshPlane({ x: 1080, y: 130, z: 1100, yaw: 0.06, pitch: -0.05, speed: 54, throttle: 0.48 });
 view = "cockpit";
 } else if (shot === "2") {
 missionIndex = 0;
 missionState = freshMissionState(MISSIONS[0]);
 missionState.nextRing = 1;
 missionState.elapsed = 96;
-plane = freshPlane({ x: 40, y: 330, z: 560, yaw: 0.22, pitch: 0.02, speed: 61, throttle: 0.66 });
-plane.roll = 0.34;
-plane.rollInput = 0.6;
+plane = freshPlane({ x: -80, y: 355, z: 780, yaw: 0.16, pitch: 0.03, speed: 61, throttle: 0.66 });
+plane.roll = 0.52;
+plane.rollInput = 0.7;
 view = "chase";
 } else if (shot === "3") {
 missionIndex = 1;
 missionState = freshMissionState(MISSIONS[1]);
-missionState.nextRing = 1;
+missionState.nextRing = 4;
 missionState.elapsed = 132;
-plane = freshPlane({ x: -810, y: 355, z: -870, yaw: -0.7, pitch: 0.01, speed: 57, throttle: 0.6 });
-plane.roll = -0.24;
-plane.rollInput = -0.5;
+plane = freshPlane({ x: -760, y: 315, z: -700, yaw: -0.42, pitch: -0.17, speed: 57, throttle: 0.6 });
+plane.roll = -0.34;
+plane.rollInput = -0.6;
 view = "chase";
 } else if (shot === "4") {
 missionIndex = 2;
